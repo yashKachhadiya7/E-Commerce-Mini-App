@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../models/product_model.dart';
+import '../controllers/cart_controller.dart';
+
+class ProductDetailScreen extends StatelessWidget {
+  final Product product;
+  final CartController cartController = Get.put(CartController());
+
+  ProductDetailScreen({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(product.title)),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.network(product.thumbnail,
+                height: 250, width: double.infinity, fit: BoxFit.cover),
+            const SizedBox(height: 16),
+            Text(product.title,
+                style: const TextStyle(
+                    fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text("⭐ Rating: ${product.rating ?? 'N/A'}"),
+            const SizedBox(height: 8),
+            Text("\$${product.price}",
+                style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green)),
+            const SizedBox(height: 16),
+            Text(product.description ?? "",
+                style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 24),
+            Obx(() {
+              final isInCart = cartController.cartItems
+                  .any((item) => item.product.id == product.id);
+              return ElevatedButton.icon(
+                icon: Icon(isInCart ? Icons.remove_shopping_cart : Icons.add),
+                label: Text(
+                    isInCart ? "Remove from Cart" : "Add to Cart"),
+                onPressed: () {
+                  if (isInCart) {
+                    cartController.removeFromCart(product);
+                  } else {
+                    cartController.addToCart(product);
+                  }
+                },
+              );
+            })
+          ],
+        ),
+      ),
+    );
+  }
+}
